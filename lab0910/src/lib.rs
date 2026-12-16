@@ -6,3 +6,6 @@ mod part2;
 
 #[cfg(test)]
 mod part4;
+
+#[cfg(test)]
+mod part5;
