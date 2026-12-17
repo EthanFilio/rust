@@ -19,7 +19,7 @@ fn test_add_stock() {
 }
 
 fn stock_of(inventory: &Inventory, name: &str) -> u32 {
-    *inventory.get(name).ok_or(0).unwrap()
+    *inventory.get(name).unwrap_or(&0)
 }
 
 #[test]
