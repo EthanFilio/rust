@@ -1,0 +1,37 @@
+-------- Item 1 --------
+For item 7b, I changed two existing definitions: the `Expr` enum, by adding a
+`Subtract` variant, and `eval_tagged()`, by extending its `match` expression
+with a `Subtract` arm.
+
+For item 7e, I added two new definitions, the `Difference` struct and its
+`impl Evaluate for Difference` block. There were no changes to existing
+definitions: `Evaluate`, `Number`, `Sum`, `Product`, their implementations,
+`eval_one()`, and `eval_all()` all stayed the same.
+
+This illustrates the open-closed principle, where code should be open for
+extension but closed for modification. The trait version is open because a new
+form can be added by defining a type that implements `Evaluate`. It is closed
+because the existing code relies only on the `eval()` method of the trait, not
+on specific types. For example, `eval_all()` can evaluate a `Difference` even
+though it was written before `Difference` existed.
+
+-------- Item 2 --------
+In the enum version, `render` would be one new function, such as
+`render_tagged(expression: &Expr) -> String`, with a `match` that has one arm
+for each variant: `Number`, `Add`, `Multiply`, and `Subtract`. Neither `Expr`
+nor `eval_tagged()` would have to change.
+
+In the trait version, there are two possible ways to support `render`:
+(1) add its function signature to the existing `Evaluate` trait, or (2) make a
+new trait, such as `Render`, that requires this operation. With (1), the impl
+blocks of `Number`, `Sum`, `Product`, and `Difference` must all be changed to
+define `render()`, or the program will not compile. With (2), each of the four
+types needs a new impl block. The operand fields of `Sum`, `Product`, and
+`Difference` must also change, because a `Box<dyn Evaluate>` only allows
+calling the methods of `Evaluate`, so `render()` could not be called on them.
+
+Therefore, the trait version makes adding a form easier: `Difference` only
+needed a new struct and impl, while `Subtract` required changing both `Expr`
+and `eval_tagged()`. The enum version makes adding an operation easier: it
+needs only one new function, while the trait version requires changes across
+all of the existing types.
